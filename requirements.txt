@@ -1,0 +1,12 @@
+# Core Application Framework
+gradio>=4.0.0
+
+# QR Code Generation and Image Processing
+qrcode[pil]>=7.0.0
+Pillow>=8.0.0
+
+# Environment Configuration
+python-dotenv>=1.0.1
+
+# Payment Integration
+alipay-sdk-python==3.7.796
