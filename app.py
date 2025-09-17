@@ -65,9 +65,9 @@ def create_chatbot():
         title="智能聊天机器人 - 订阅版",
         theme=gr.themes.Soft(),
     ) as demo:
-        
+
         gr.Markdown("# 💬 智能聊天机器人")
-        
+
         # 使用Tabs来组织内容
         with gr.Tabs():
             # 聊天标签页
@@ -93,54 +93,75 @@ def create_chatbot():
                     clear_btn = gr.Button("清空", variant="secondary", scale=1)
 
             # 订阅标签页
-            with gr.Tab("💰 订阅"):
-                # 使用Group来组织订阅内容
-                with gr.Group():
-                    # 显示配置状态
+            with gr.Tab("💎 订阅服务"):
+                # 主订阅区域
+                with gr.Column():
+                    # 标题区域
+                    gr.Markdown("## 🚀 解锁智能聊天功能")
+                    gr.Markdown("体验更智能的对话服务")
+
+                    # 价格和功能信息
                     config_status = "✅ 真实支付" if alipay_config.is_configured() else "⚠️ 演示模式"
-                    gr.Markdown(f"""
-                    ### 🚀 解锁智能聊天功能
-                    
-                    **价格：¥0.01** ({config_status})
-                    
-                    **订阅后享受：**
-                    - 🤖 智能对话服务
-                    - 💬 个性化回复
-                    - ⚡ 快速响应
-                    - 🎯 专业建议
-                    """)
-                    
                     with gr.Row():
-                        subscribe_btn = gr.Button("立即订阅", variant="primary", size="lg")
+                        with gr.Column(scale=2):
+                            with gr.Group():
+                                gr.Markdown("### 💎 高级订阅")
+                                gr.Markdown(f"**价格：¥0.01**")
+                                gr.Markdown(f"**状态：{config_status}**")
+
+                        with gr.Column(scale=3):
+                            with gr.Group():
+                                gr.Markdown("### ✨ 订阅后享受")
+                                gr.Markdown("""
+                                - 🤖 **智能对话服务** - 更自然的交流体验
+                                - 💬 **个性化回复** - 根据您的喜好定制
+                                - ⚡ **快速响应** - 毫秒级回复速度
+                                - 🎯 **专业建议** - 深度分析和建议
+                                """)
+
+                    # 订阅按钮区域
+                    with gr.Row():
+                        subscribe_btn = gr.Button(
+                            "🔥 立即订阅",
+                            variant="primary",
+                            size="lg"
+                        )
                         subscription_status = gr.Textbox(
-                            label="订阅状态", 
-                            value="未订阅", 
+                            label="当前状态",
+                            value="未订阅",
                             interactive=False,
                             scale=2
                         )
-                
+
                 # 支付区域
-                with gr.Group():
-                    payment_qr = gr.Image(
-                        label="支付二维码", 
-                        visible=False,
-                        height=250
-                    )
-                    
-                    payment_info = gr.Markdown(
-                        value="",
-                        visible=False
-                    )
-                    
+                with gr.Column(visible=False) as payment_section:
+                    gr.Markdown("### 💳 完成支付")
+                    gr.Markdown("请使用支付宝扫码完成支付")
+
+                    with gr.Row():
+                        with gr.Column(scale=1):
+                            payment_qr = gr.Image(
+                                label="支付二维码",
+                                visible=False,
+                                height=280
+                            )
+
+                        with gr.Column(scale=1):
+                            payment_info = gr.Markdown(
+                                value="",
+                                visible=False
+                            )
+
+                    # 操作按钮区域
                     with gr.Row():
                         confirm_btn = gr.Button(
-                            "确认支付", 
-                            variant="secondary", 
+                            "✅ 确认支付",
+                            variant="primary",
                             visible=False
                         )
                         check_btn = gr.Button(
-                            "查询状态", 
-                            variant="secondary", 
+                            "🔍 查询状态",
+                            variant="secondary",
                             visible=False
                         )
 
@@ -149,13 +170,13 @@ def create_chatbot():
             if not subscribed:
                 return "", history + [["请先订阅才能使用聊天功能", None]]
             return "", history + [[message, None]]
-        
+
         def bot_message(history, subscribed):
             if not subscribed:
                 if history and history[-1][1] is None:
                     history[-1][1] = "💡 订阅后即可享受智能聊天服务！"
                 return history
-            
+
             if history and history[-1][1] is None:
                 user_msg = history[-1][0]
                 bot_response = chatbot_response(user_msg, history)
@@ -169,38 +190,41 @@ def create_chatbot():
         # 存储当前订单ID和订阅状态
         current_order_id = gr.State("")
         is_subscribed = gr.State(False)
-        
+
         # 处理订阅
         def handle_subscription():
             """处理订阅按钮点击"""
             qr_img, order_id, qr_code_url = generate_alipay_qr()
-            
+
             # 更新状态
             current_order_id.value = order_id
-            
+
             if alipay_config.is_configured():
                 payment_instructions = f"""
-                **订单号：** `{order_id}`  
-                **金额：** ¥0.01  
-                
-                > ✅ 真实支付环境
-                > 请使用支付宝扫码支付
+                ### ✅ 真实支付环境
+
+                **订单号：** `{order_id}`
+                **金额：** ¥0.01
+
+                > 请使用支付宝扫码完成支付
                 """
             else:
                 payment_instructions = f"""
-                **订单号：** `{order_id}`  
-                **金额：** ¥0.01  
-                
-                > ⚠️ 演示模式，不会实际扣费
-                > 扫码后点击"确认支付"
+                ### ⚠️ 演示模式
+
+                **订单号：** `{order_id}`
+                **金额：** ¥0.01
+
+                > 演示模式，不会实际扣费
                 """
-            
+
             return (
                 gr.update(visible=True, value=qr_img),  # 显示二维码
                 gr.update(visible=True, value=payment_instructions),  # 显示支付信息
                 "等待支付...",  # 更新状态
                 gr.update(visible=True),  # 显示确认按钮
                 gr.update(visible=True),  # 显示查询按钮
+                gr.update(visible=True),  # 显示支付区域
                 order_id  # 更新订单ID状态
             )
 
@@ -220,7 +244,7 @@ def create_chatbot():
                 # 演示模式：直接成功
                 status_msg = "✅ 订阅成功！(演示模式)"
                 subscribed = True
-            
+
             # 根据订阅状态更新UI
             if subscribed:
                 msg_update = gr.update(
@@ -234,26 +258,27 @@ def create_chatbot():
                     interactive=False
                 )
                 btn_update = gr.update(interactive=False)
-            
+
             return (
                 gr.update(visible=False),  # 隐藏二维码
                 gr.update(visible=False),  # 隐藏支付信息
                 status_msg,  # 更新状态
                 gr.update(visible=False),  # 隐藏确认按钮
                 gr.update(visible=False),  # 隐藏查询按钮
+                gr.update(visible=False),  # 隐藏支付区域
                 subscribed,  # 更新订阅状态
                 msg_update,   # 更新输入框
                 btn_update    # 更新发送按钮
             )
-        
+
         # 查询支付状态
         def check_payment_status(order_id):
             """查询支付状态"""
             if not order_id:
                 return "❌ 没有订单信息"
-            
+
             result = alipay_service.verify_payment(order_id)
-            
+
             if result["status"] == "success":
                 return "✅ 支付成功！"
             elif result["status"] == "pending":
@@ -274,13 +299,13 @@ def create_chatbot():
 
         # 绑定订阅相关事件
         subscribe_btn.click(
-            handle_subscription, 
-            outputs=[payment_qr, payment_info, subscription_status, confirm_btn, check_btn, current_order_id]
+            handle_subscription,
+            outputs=[payment_qr, payment_info, subscription_status, confirm_btn, check_btn, payment_section, current_order_id]
         )
         confirm_btn.click(
             confirm_payment,
             inputs=[current_order_id],
-            outputs=[payment_qr, payment_info, subscription_status, confirm_btn, check_btn, is_subscribed, msg, submit_btn]
+            outputs=[payment_qr, payment_info, subscription_status, confirm_btn, check_btn, payment_section, is_subscribed, msg, submit_btn]
         )
         check_btn.click(
             check_payment_status,
